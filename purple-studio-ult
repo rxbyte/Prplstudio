@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#100b19">
+<title>PURPLE STUDIO ULTIMATE</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+:root {
+  --bg: #100b19;
+  --panel: #191225;
+  --purple: #a879ff;
+  --pink: #e879f9;
+  --muted: #9c8eae;
+  --line: rgba(196,160,255,.13);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 70% -15%, #39215a 0, transparent 38%),
+    var(--bg);
+  color: #f5efff;
+  font-family: Inter, system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+button, input, textarea, select { font: inherit; }
+
+.panel {
+  background: linear-gradient(145deg,#231933,#161020);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.muted { color: var(--muted); }
+
+.btn {
+  border: 1px solid var(--line);
+  background: #281b39;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.btn-primary {
+  background: linear-gradient(110deg,#9561f6,#d16be9);
+  color: #160d21;
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 15px;
+  font-weight: 800;
+}
+
+.field {
+  width: 100%;
+  background: #100b19;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px;
+  color: white;
+  outline: none;
+}
+
+.field:focus { border-color: var(--purple); }
+
+.view { display: none; }
+.view.active { display: block; }
+
+.navbtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  color: #b9abc9;
+  width: 100%;
+  text-align: left;
+}
+
+.navbtn.active {
+  background: #a879ff20;
+  color: #e4d2ff;
+  box-shadow: inset 3px 0 #b88aff;
+}
+
+.tag {
+  font-size: 10px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #a879ff20;
+  color: #d9c2ff;
+}
+
+.stat {
+  font-size: 28px;
+  font-weight: 850;
+}
+
+.meter {
+  height: 8px;
+  background: #0d0814;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg,#9561f6,#e879f9);
+}
+
+.lyrics {
+  min-height: 390px;
+  font: 14px/1.85 monospace;
+  padding-left: 48px !important;
+}
+
+.line-numbers {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 16px 9px;
+  width: 38px;
+  text-align: right;
+  color: #675a78;
+  font: 12px/1.85 monospace;
+  pointer-events: none;
+  white-space: pre;
+}
+
+.chip {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 11px;
+  color: #d8c8e9;
+  background: #21172f;
+}
+
+.wave {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.wave span {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 4px;
+  background: linear-gradient(#dc9cff,#8555d9);
+}
+
+.mobilebar { display: none; }
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #30213f;
+  border: 1px solid #a879ff66;
+  padding: 11px 16px;
+  border-radius: 12px;
+  display: none;
+  z-index: 99;
+}
+
+@media(max-width:900px) {
+  .sidebar { display:none !important; }
+
+  .mobilebar {
+    display:flex;
+    position:fixed;
+    z-index:50;
+    bottom:0;
+    left:0;
+    right:0;
+    padding:8px 7px calc(8px + env(safe-area-inset-bottom));
+    background:#130d1df2;
+    backdrop-filter:blur(18px);
+    border-top:1px solid var(--line);
+    justify-content:space-around;
+  }
+
+  .mobilebar button {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    font-size:9px;
+    color:#a99bb8;
+    padding:5px 10px;
+  }
+
+  .main { padding-bottom:100px !important; }
+
+  .layout {
+    grid-template-columns:1fr !important;
+  }
+
+  .rightcol {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+}
+
+@media(max-width:600px) {
+  .main { padding:16px 12px 100px !important; }
+  .rightcol { grid-template-columns:1fr; }
+  .lyrics { min-height:48vh; font-size:13px; }
+  .panel { border-radius:15px; }
+}
+</style>
+</head>
+
+<body>
+<div class="min-h-screen flex">
+
+<aside class="sidebar w-64 shrink-0 p-5 border-r border-white/5 flex flex-col gap-7">
+
+  <div class="flex items-center gap-3">
+    <div class="w-11 h-11 rounded-2xl bg-purple-500 grid place-items-center">
+      <i data-lucide="audio-waveform"></i>
+    </div>
+    <div>
+      <div class="font-black tracking-wider">PURPLE STUDIO</div>
+      <div class="text-[10px] muted tracking-widest">ULTIMATE EDITION</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="text-[9px] muted mb-3">WORKSPACE</div>
+    <nav class="space-y-1">
+      <button class="navbtn active" data-view="dashboard">Dashboard</button>
+      <button class="navbtn" data-view="writer">Writer</button>
+      <button class="navbtn" data-view="studio">Studio</button>
+      <button class="navbtn" data-view="beatlab">Beat Lab</button>
+      <button class="navbtn" data-view="library">Library</button>
+    </nav>
+  </div>
+
+  <div class="mt-auto panel p-4">
+    <div class="font-bold text-sm">Local workspace</div>
+    <p class="text-xs muted mt-2">Tvoje projekty zůstávají v prohlížeči.</p>
+    <div class="meter mt-3"><i style="width:60%"></i></div>
+  </div>
+
+</aside>
+
+<main class="main flex-1 min-w-0">
+
+<header class="flex items-center justify-between px-7 py-4 border-b border-white/5">
+  <h1 id="pageTitle" class="font-extrabold">Dashboard</h1>
+  <button class="btn-primary" id="newProject">+ New track</button>
+</header>
+
+<div class="p-7 main">
+
+<section class="view active" id="dashboard">
+
+  <div class="mb-7">
+    <div class="text-xs text-purple-300 tracking-widest">YOUR CREATIVE SPACE</div>
+    <h2 class="text-4xl font-black mt-2">
+      Make it <span class="text-purple-300">legendary.</span>
+    </h2>
+    <p class="muted text-sm mt-2">Vše pro tvoje beaty, bars a nahrávání.</p>
+  </div>
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+    <div class="panel p-4">
+      <div class="muted text-xs">Projects</div>
+      <div class="stat mt-2" id="statProjects">0</div>
+    </div>
+    <div class="panel p-4">
+      <div class="muted text-xs">Written words</div>
+      <div class="stat mt-2" id="statWords">0</div>
+    </div>
+    <div class="panel p-4">
+      <div class="muted text-xs">Voice takes</div>
+      <div class="stat mt-2" id="statTakes">0</div>
+    </div>
+    <div class="panel p-4">
+      <div class="muted text-xs">Ideas saved</div>
+      <div class="stat mt-2" id="statIdeas">0</div>
+    </div>
+  </div>
+
+  <h3 class="font-bold mb-3">Recent projects</h3>
+  <div id="recentProjects" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+
+    <div class="panel p-5">
+      <div class="font-bold">Quick inspiration</div>
+      <div id="promptText" class="text-lg font-semibold my-5">
+        Napiš track o věcech, které nikdy neřekneš nahlas.
+      </div>
+      <button class="btn" id="newPrompt">Generate prompt</button>
+    </div>
+
+    <div class="panel p-5">
+      <div class="font-bold">Session focus</div>
+      <div class="text-3xl font-black mt-4 font-mono" id="focusClock">25:00</div>
+      <button class="btn-primary mt-3" id="focusStart">Start focus</button>
+      <button class="btn mt-3" id="focusReset">Reset</button>
+    </div>
+
+  </div>
+</section>
+
+<section class="view" id="writer">
+
+  <div class="flex flex-wrap justify-between gap-3 mb-5">
+    <div>
+      <div class="text-xs text-purple-300 tracking-widest">LYRICS WORKSPACE</div>
+      <h2 class="text-3xl font-black mt-1">Writer</h2>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn" id="exportTxt">Export TXT</button>
+      <button class="btn-primary" id="saveLyrics">Save</button>
+    </div>
+  </div>
+
+  <div class="layout grid grid-cols-[minmax(0,1fr)_290px] gap-4">
+
+    <div class="panel p-5 min-w-0">
+
+      <input class="field mb-3" id="trackTitle" placeholder="Název tracku">
+
+      <div class="flex flex-wrap gap-2 mb-3">
+        <button class="chip" data-insert="[VERSE]">VERSE</button>
+        <button class="chip" data-insert="[HOOK]">HOOK</button>
+        <button class="chip" data-insert="[ADLIB]">(ADLIB)</button>
+        <button class="chip" data-insert="[BREATH]">BREATH</button>
+        <button class="chip" id="insertStamp">+ BEAT TIME</button>
+      </div>
+
+      <div class="relative">
+        <div class="line-numbers" id="lineNumbers">1</div>
+        <textarea id="lyrics" class="field lyrics" placeholder="Začni psát svoje bars..."></textarea>
+      </div>
+
+      <div class="flex justify-between text-xs muted mt-3">
+        <span id="wordStats">0 slov · 0 znaků</span>
+        <span id="autosaveStatus">Auto-save ready</span>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mt-4">
+        <button class="btn" id="copyLyrics">Copy</button>
+        <button class="btn" id="clearLyrics">Clear</button>
+        <button class="btn" id="versionSave">Save version</button>
+      </div>
+
+    </div>
+
+    <div class="rightcol space-y-4">
+
+      <div class="panel p-4">
+        <div class="font-bold text-sm">Bar analyzer</div>
+        <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+          <div><div class="stat" id="barCount">0</div><div class="muted text-xs">LINES</div></div>
+          <div><div class="stat" id="syllableCount">0</div><div class="muted text-xs">SYLLABLES</div></div>
+          <div><div class="stat" id="avgWords">0</div><div class="muted text-xs">WORDS/LINE</div></div>
+        </div>
+      </div>
+
+      <div class="panel p-4">
+        <div class="font-bold text-sm">Rhyme Lab</div>
+        <input id="rhymeWord" class="field mt-3" placeholder="Zadej slovo">
+        <button id="findRhyme" class="btn-primary mt-2 w-full">Find rhymes</button>
+        <div id="rhymeOutput" class="flex flex-wrap gap-2 mt-3"></div>
+      </div>
+
+      <div class="panel p-4">
+        <div class="font-bold text-sm">Punchline Vault</div>
+        <textarea id="punchInput" class="field mt-3" rows="2" placeholder="Ulož punchline..."></textarea>
+        <button id="addPunch" class="btn w-full mt-2">+ Save punchline</button>
+        <div id="punchList" class="mt-3 space-y-2"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="panel p-4 mt-4">
+    <div class="font-bold">Version history</div>
+    <div id="versions" class="flex flex-wrap gap-2 mt-3"></div>
+  </div>
+
+</section>
+
+<section class="view" id="studio">
+  <div class="mb-5">
+    <div class="text-xs text-purple-300 tracking-widest">RECORDING ROOM</div>
+    <h2 class="text-3xl font-black mt-1">Studio</h2>
+  </div>
+
+  <div class="panel p-5 text-center">
+    <div class="font-bold">Vocal recorder</div>
+    <div class="text-5xl font-mono font-black my-8" id="recordTimer">00:00</div>
+    <button id="recordBtn" class="btn-primary px-6">● Record</button>
+    <button id="stopRecord" class="btn" disabled>Stop</button>
+    <p class="muted text-xs mt-4">Povol přístup k mikrofonu. Vyžaduje HTTPS nebo localhost.</p>
+  </div>
+
+  <div class="panel p-5 mt-4">
+    <div class="font-bold">Recorded takes</div>
+    <div id="takesList" class="mt-4 muted text-xs">Zatím žádné nahrávky.</div>
+  </div>
+</section>
+
+<section class="view" id="beatlab">
+
+  <div class="mb-5">
+    <div class="text-xs text-purple-300 tracking-widest">RHYTHM & SOUND</div>
+    <h2 class="text-3xl font-black mt-1">Beat Lab</h2>
+  </div>
+
+  <div class="panel p-5">
+    <div class="flex justify-between flex-wrap gap-3">
+      <div class="font-bold">Beat player</div>
+      <label class="btn cursor-pointer">
+        Upload beat
+        <input id="beatFile" type="file" accept="audio/*" hidden>
+      </label>
+    </div>
+
+    <div class="wave my-6" id="beatWave"></div>
+    <audio id="beatAudio" controls class="w-full"></audio>
+
+    <div class="flex flex-wrap gap-2 mt-4">
+      <button class="btn" id="loopStart">Set loop A</button>
+      <button class="btn" id="loopEnd">Set loop B</button>
+      <button class="btn" id="loopToggle">Loop OFF</button>
+    </div>
+  </div>
+
+  <div class="panel p-5 mt-4">
+    <div class="font-bold">Tempo control</div>
+    <div class="text-5xl font-black text-center my-5 text-purple-300" id="bpmDisplay">90</div>
+    <input id="bpmRange" type="range" min="40" max="240" value="90" class="w-full">
+    <div class="flex gap-2 mt-4">
+      <button class="btn-primary flex-1" id="tapTempo">TAP TEMPO</button>
+      <button class="btn flex-1" id="metroToggle">Start metronome</button>
+    </div>
+    <div class="text-center mt-4">
+      <span class="inline-block w-3 h-3 rounded-full bg-purple-400" id="beatDot"></span>
+    </div>
+  </div>
+
+</section>
+
+<section class="view" id="library">
+  <div class="mb-5">
+    <div class="text-xs text-purple-300 tracking-widest">YOUR ARCHIVE</div>
+    <h2 class="text-3xl font-black mt-1">Library</h2>
+  </div>
+
+  <input id="projectSearch" class="field mb-4" placeholder="Search projects...">
+
+  <div id="allProjects" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+
+  <div class="panel p-5 mt-6">
+    <div class="font-bold">Idea Board</div>
+    <div class="flex gap-2 mt-3">
+      <input id="ideaInput" class="field" placeholder="Nový nápad...">
+      <button class="btn-primary" id="addIdea">Add</button>
+    </div>
+    <div id="ideaList" class="mt-4"></div>
+  </div>
+
+  <div class="flex flex-wrap gap-2 mt-5">
+    <button class="btn" id="backupExport">Export backup JSON</button>
+    <label class="btn cursor-pointer">
+      Import backup
+      <input id="backupImport" type="file" accept="application/json" hidden>
+    </label>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+
+<nav class="mobilebar">
+  <button data-view="dashboard">Home</button>
+  <button data-view="writer">Writer</button>
+  <button data-view="studio">Studio</button>
+  <button data-view="beatlab">Beat Lab</button>
+  <button data-view="library">Library</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<script>
+/* =========================================
+   PURPLE STUDIO ULTIMATE
+   ČÁST 2 – PROJEKTY, TEXTY, DASHBOARD
+========================================= */
+
+const STORAGE_KEY = "purpleStudioUltimate_v1";
+
+const $ = id => document.getElementById(id);
+
+const state = {
+    projects: [],
+    ideas: [],
+    punches: [],
+    takes: [],
+    currentProjectId: null,
+    saveTimeout: null,
+    focusInterval: null,
+    focusSeconds: 0,
+    focusRunning: false,
+    recording: false,
+    recorder: null,
+    audioChunks: [],
+    audioStream: null,
+    beatUrl: null,
+    metronomeInterval: null,
+    metronomeRunning: false,
+    tapTimes: []
+};
+
+function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function toast(message) {
+    const el = $("toast");
+    if (!el) return;
+
+    el.textContent = message;
+    el.classList.add("show");
+
+    clearTimeout(toast.timeout);
+    toast.timeout = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function loadData() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+        if (saved) {
+            state.projects = Array.isArray(saved.projects) ? saved.projects : [];
+            state.ideas = Array.isArray(saved.ideas) ? saved.ideas : [];
+            state.punches = Array.isArray(saved.punches) ? saved.punches : [];
+        }
+    } catch (error) {
+        console.error("Nepodařilo se načíst data:", error);
+    }
+
+    if (!state.projects.length) {
+        createProject("Můj první projekt", false);
+    } else {
+        state.currentProjectId = state.projects[0].id;
+    }
+}
+
+function saveData() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            projects: state.projects,
+            ideas: state.ideas,
+            punches: state.punches
+        }));
+    } catch (error) {
+        toast("Nepodařilo se uložit data");
+        console.error(error);
+    }
+}
+
+function currentProject() {
+    return state.projects.find(p => p.id === state.currentProjectId);
+}
+
+function createProject(title = "Nový projekt", navigate = true) {
+    const project = {
+        id: uid(),
+        title,
+        lyrics: "",
+        updatedAt: new Date().toISOString(),
+        versions: []
+    };
+
+    state.projects.unshift(project);
+    state.currentProjectId = project.id;
+
+    saveData();
+    renderAll();
+
+    if (navigate) {
+        showView("writer");
+        toast("Projekt vytvořen");
+    }
+
+    return project;
+}
+
+/* NAVIGACE */
+
+const pageNames = {
+    dashboard: "Dashboard",
+    writer: "Text Studio",
+    studio: "Recording Studio",
+    beatlab: "Beat Lab",
+    library: "Moje knihovna"
+};
+
+function showView(name) {
+    document.querySelectorAll(".view").forEach(view => {
+        view.classList.remove("active");
+    });
+
+    const target = $(name);
+    if (target) target.classList.add("active");
+
+    document.querySelectorAll("[data-view]").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.view === name
+        );
+    });
+
+    if ($("pageTitle")) {
+        $("pageTitle").textContent = pageNames[name] || name;
+    }
+
+    if (name === "dashboard") renderDashboard();
+    if (name === "library") renderLibrary();
+}
+
+document.querySelectorAll("[data-view]").forEach(button => {
+    button.addEventListener("click", () => {
+        showView(button.dataset.view);
+    });
+});
+
+$("newProject")?.addEventListener("click", () => {
+    createProject();
+});
+
+/* TEXT EDITOR */
+
+function loadProjectIntoEditor() {
+    const project = currentProject();
+    if (!project) return;
+
+    if ($("trackTitle")) $("trackTitle").value = project.title;
+    if ($("lyrics")) $("lyrics").value = project.lyrics;
+
+    updateLyrics();
+}
+
+function saveCurrentProject() {
+    const project = currentProject();
+    if (!project) return;
+
+    project.title = $("trackTitle")?.value.trim() || "Bez názvu";
+    project.lyrics = $("lyrics")?.value || "";
+    project.updatedAt = new Date().toISOString();
+
+    saveData();
+
+    if ($("autosaveStatus")) {
+        $("autosaveStatus").textContent = "Uloženo";
+    }
+
+    renderDashboard();
+}
+
+function scheduleSave() {
+    if ($("autosaveStatus")) {
+        $("autosaveStatus").textContent = "Ukládám...";
+    }
+
+    clearTimeout(state.saveTimeout);
+
+    state.saveTimeout = setTimeout(() => {
+        saveCurrentProject();
+    }, 500);
+}
+
+$("lyrics")?.addEventListener("input", () => {
+    updateLyrics();
+    scheduleSave();
+});
+
+$("trackTitle")?.addEventListener("input", scheduleSave);
+
+$("saveLyrics")?.addEventListener("click", () => {
+    saveCurrentProject();
+    toast("Text uložen");
+});
+
+function updateLyrics() {
+    const text = $("lyrics")?.value || "";
+    const words = text.trim() ? text.trim().split(/\s+/) : [];
+    const lines = text.split("\n");
+    const nonEmptyLines = lines.filter(line => line.trim());
+
+    const syllables = words.reduce((total, word) => {
+        return total + estimateSyllables(word);
+    }, 0);
+
+    if ($("wordStats")) {
+        $("wordStats").textContent = `${words.length} slov`;
+    }
+
+    if ($("barCount")) {
+        $("barCount").textContent = nonEmptyLines.length;
+    }
+
+    if ($("syllableCount")) {
+        $("syllableCount").textContent = syllables;
+    }
+
+    if ($("avgWords")) {
+        $("avgWords").textContent = nonEmptyLines.length
+            ? (words.length / nonEmptyLines.length).toFixed(1)
+            : "0";
+    }
+
+    if ($("lineNumbers")) {
+        $("lineNumbers").textContent = lines
+            .map((_, index) => index + 1)
+            .join("\n");
+    }
+
+    if ($("statWords")) {
+        $("statWords").textContent = words.length;
+    }
+
+    if ($("statProjects")) {
+        $("statProjects").textContent = state.projects.length;
+    }
+}
+
+function estimateSyllables(word) {
+    const clean = word.toLowerCase().replace(/[^a-zá-ž]/gi, "");
+    if (!clean) return 0;
+
+    const groups = clean.match(/[aeiouyáéěíóúůý]+/gi);
+    return Math.max(1, groups ? groups.length : 1);
+}
+
+/* VLOŽENÍ SEKČNÍCH ZNAČEK */
+
+document.querySelectorAll("[data-insert]").forEach(button => {
+    button.addEventListener("click", () => {
+        const textarea = $("lyrics");
+        if (!textarea) return;
+
+        const marker = button.dataset.insert;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+
+        textarea.value =
+            textarea.value.slice(0, start) +
+            marker +
+            "\n" +
+            textarea.value.slice(end);
+
+        textarea.focus();
+        textarea.selectionStart = textarea.selectionEnd =
+            start + marker.length + 1;
+
+        updateLyrics();
+        scheduleSave();
+    });
+});
+
+/* KOPÍROVÁNÍ A MAZÁNÍ */
+
+$("copyLyrics")?.addEventListener("click", async () => {
+    const text = $("lyrics")?.value || "";
+
+    try {
+        await navigator.clipboard.writeText(text);
+        toast("Text zkopírován");
+    } catch {
+        toast("Kopírování se nepodařilo");
+    }
+});
+
+$("clearLyrics")?.addEventListener("click", () => {
+    if (!confirm("Opravdu chceš smazat celý text?")) return;
+
+    if ($("lyrics")) $("lyrics").value = "";
+    updateLyrics();
+    scheduleSave();
+
+    toast("Text vymazán");
+});
+
+/* EXPORT TEXTU */
+
+$("exportTxt")?.addEventListener("click", () => {
+    const project = currentProject();
+    if (!project) return;
+
+    const content = `${project.title}\n\n${$("lyrics")?.value || ""}`;
+
+    const blob = new Blob([content], {
+        type: "text/plain;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `${project.title.replace(/[^\w\- ]/g, "")}.txt`;
+
+    link.click();
+    URL.revokeObjectURL(url);
+
+    toast("Text exportován");
+});
+
+/* VERZE TEXTU */
+
+$("versionSave")?.addEventListener("click", () => {
+    const project = currentProject();
+    if (!project) return;
+
+    project.versions ||= [];
+
+    project.versions.unshift({
+        id: uid(),
+        date: new Date().toLocaleString("cs-CZ"),
+        lyrics: $("lyrics")?.value || ""
+    });
+
+    project.versions = project.versions.slice(0, 20);
+
+    saveData();
+    renderVersions();
+
+    toast("Verze textu uložena");
+});
+
+function renderVersions() {
+    const container = $("versions");
+    const project = currentProject();
+
+    if (!container || !project) return;
+
+    const versions = project.versions || [];
+
+    if (!versions.length) {
+        container.innerHTML =
+            `<p class="text-sm text-gray-400">Zatím žádné uložené verze.</p>`;
+        return;
+    }
+
+    container.innerHTML = versions.map((version, index) => `
+        <div class="panel flex items-center justify-between gap-3 mb-2">
+            <div>
+                <div class="font-semibold text-sm">
+                    Verze ${versions.length - index}
+                </div>
+                <div class="text-xs text-gray-400">
+                    ${escapeHTML(version.date)}
+                </div>
+            </div>
+            <button class="btn" data-restore-version="${version.id}">
+                Obnovit
+            </button>
+        </div>
+    `).join("");
+
+    container.querySelectorAll("[data-restore-version]").forEach(button => {
+        button.addEventListener("click", () => {
+            const version = versions.find(v =>
+                v.id === button.dataset.restoreVersion
+            );
+
+            if (!version) return;
+
+            if (!confirm("Obnovit tuto verzi textu?")) return;
+
+            $("lyrics").value = version.lyrics;
+            updateLyrics();
+            saveCurrentProject();
+
+            toast("Verze obnovena");
+        });
+    });
+}
+
+/* RÝMY – OFFLINE POMOCNÍK */
+
+function getRhymeSuggestions(word) {
+    const clean = word.toLowerCase().replace(/[^\p{L}]/gu, "");
+    if (!clean) return [];
+
+    const ending = clean.slice(-2);
+
+    const dictionary = {
+        "at": ["vstát", "znát", "hrát", "brát", "dát"],
+        "it": ["žít", "být", "skrýt", "mít", "klid"],
+        "ak": ["mrak", "tlak", "vlak", "drak", "znak"],
+        "em": ["zem", "sen", "den", "jen", "ven"],
+        "en": ["sen", "den", "jen", "ven", "kmen"],
+        "ost": ["dost", "most", "kost", "zlost", "radost"],
+        "ice": ["více", "ulice", "hranice", "pozice"],
+        "ama": ["sama", "dráma", "brána", "rána"]
+    };
+
+    return dictionary[ending] || [
+        clean + " – zkus změnit poslední slabiku",
+        "Hledej podobnou koncovku",
+        "Zkus víceslabičný rým"
+    ];
+}
+
+$("findRhyme")?.addEventListener("click", () => {
+    const word = $("rhymeWord")?.value.trim();
+    if (!word) {
+        toast("Nejdřív napiš slovo");
+        return;
+    }
+
+    const results = getRhymeSuggestions(word);
+
+    $("rhymeOutput").innerHTML = results.map(item => `
+        <span class="inline-block rounded-full px-3 py-1 m-1 text-sm bg-purple-500/20">
+            ${escapeHTML(item)}
+        </span>
+    `).join("");
+});
+
+/* PUNCHLINES */
+
+$("addPunch")?.addEventListener("click", () => {
+    const input = $("punchInput");
+    const value = input?.value.trim();
+
+    if (!value) return;
+
+    state.punches.unshift({
+        id: uid(),
+        text: value,
+        date: new Date().toLocaleDateString("cs-CZ")
+    });
+
+    input.value = "";
+
+    saveData();
+    renderPunches();
+
+    toast("Punchline přidána");
+});
+
+function renderPunches() {
+    const container = $("punchList");
+    if (!container) return;
+
+    if (!state.punches.length) {
+        container.innerHTML =
+            `<p class="text-sm text-gray-400">Zatím tu nic není.</p>`;
+        return;
+    }
+
+    container.innerHTML = state.punches.map(item => `
+        <div class="panel mb-2 flex justify-between gap-3">
+            <div class="text-sm">${escapeHTML(item.text)}</div>
+            <button class="text-red-400" data-delete-punch="${item.id}">
+                <i data-lucide="trash-2"></i>
+            </button>
+        </div>
+    `).join("");
+
+    container.querySelectorAll("[data-delete-punch]").forEach(button => {
+        button.addEventListener("click", () => {
+            state.punches = state.punches.filter(p =>
+                p.id !== button.dataset.deletePunch
+            );
+
+            saveData();
+            renderPunches();
+        });
+    });
+
+    if (window.lucide) lucide.createIcons();
+}
+
+/* NÁHODNÁ INSPIRACE */
+
+const prompts = [
+    "Napiš 4 bary o člověku, kterému už nemůžeš věřit.",
+    "Popiš svoje město tak, jako by bylo živou bytostí.",
+    "Napiš refrén, který zní jako poslední zpráva někomu blízkému.",
+    "Vymysli punchline s dvojím významem.",
+    "Popiš jednu noc, na kterou nikdy nezapomeneš.",
+    "Napiš 8 řádků bez použití slova já.",
+    "Zkus napsat sloku pouze pomocí krátkých vět.",
+    "Vytvoř kontrast mezi tím, co ukazuješ, a tím, co cítíš."
+];
+
+function randomPrompt() {
+    const prompt = prompts[Math.floor(Math.random() * prompts.length)];
+
+    if ($("promptText")) {
+        $("promptText").textContent = prompt;
+    }
+}
+
+$("newPrompt")?.addEventListener("click", randomPrompt);
+
+/* FOCUS TIMER – 25 MINUT */
+
+function updateFocusDisplay() {
+    const minutes = Math.floor(state.focusSeconds / 60);
+    const seconds = state.focusSeconds % 60;
+
+    if ($("focusClock")) {
+        $("focusClock").textContent =
+            `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+}
+
+$("focusStart")?.addEventListener("click", () => {
+    if (state.focusRunning) {
+        clearInterval(state.focusInterval);
+        state.focusRunning = false;
+        $("focusStart").textContent = "Pokračovat";
+        return;
+    }
+
+    if (state.focusSeconds === 0) {
+        state.focusSeconds = 25 * 60;
+    }
+
+    state.focusRunning = true;
+    $("focusStart").textContent = "Pauza";
+
+    state.focusInterval = setInterval(() => {
+        state.focusSeconds--;
+        updateFocusDisplay();
+
+        if (state.focusSeconds <= 0) {
+            clearInterval(state.focusInterval);
+            state.focusRunning = false;
+            $("focusStart").textContent = "Start";
+            toast("Focus session dokončena");
+        }
+    }, 1000);
+});
+
+$("focusReset")?.addEventListener("click", () => {
+    clearInterval(state.focusInterval);
+    state.focusRunning = false;
+    state.focusSeconds = 0;
+
+    if ($("focusStart")) $("focusStart").textContent = "Start";
+
+    updateFocusDisplay();
+});
+
+/* NÁPADY */
+
+$("addIdea")?.addEventListener("click", () => {
+    const input = $("ideaInput");
+    const value = input?.value.trim();
+
+    if (!value) return;
+
+    state.ideas.unshift({
+        id: uid(),
+        text: value,
+        date: new Date().toLocaleDateString("cs-CZ")
+    });
+
+    input.value = "";
+
+    saveData();
+    renderIdeas();
+
+    toast("Nápad uložen");
+});
+
+function renderIdeas() {
+    const container = $("ideaList");
+    if (!container) return;
+
+    if (!state.ideas.length) {
+        container.innerHTML =
+            `<p class="text-sm text-gray-400">Zatím žádné nápady.</p>`;
+        return;
+    }
+
+    container.innerHTML = state.ideas.map(idea => `
+        <div class="panel mb-2 flex items-center justify-between gap-3">
+            <div>
+                <div class="text-sm">${escapeHTML(idea.text)}</div>
+                <div class="text-xs text-gray-500">${escapeHTML(idea.date)}</div>
+            </div>
+            <button class="text-red-400" data-delete-idea="${idea.id}">
+                <i data-lucide="trash-2"></i>
+            </button>
+        </div>
+    `).join("");
+
+    container.querySelectorAll("[data-delete-idea]").forEach(button => {
+        button.addEventListener("click", () => {
+            state.ideas = state.ideas.filter(idea =>
+                idea.id !== button.dataset.deleteIdea
+            );
+
+            saveData();
+            renderIdeas();
+        });
+    });
+
+    if (window.lucide) lucide.createIcons();
+}
+
+/* KNIHOVNA PROJEKTŮ */
+
+function renderLibrary() {
+    const container = $("allProjects");
+    if (!container) return;
+
+    const search = ($("projectSearch")?.value || "").toLowerCase();
+
+    const projects = state.projects.filter(project =>
+        project.title.toLowerCase().includes(search)
+    );
+
+    if (!projects.length) {
+        container.innerHTML =
+            `<p class="text-gray-400 text-sm">Žádné projekty nenalezeny.</p>`;
+        return;
+    }
+
+    container.innerHTML = projects.map(project => `
+        <div class="panel mb-3">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <div class="font-semibold">
+                        ${escapeHTML(project.title)}
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">
+                        ${project.lyrics.trim()
+                            ? project.lyrics.trim().split(/\s+/).length
+                            : 0} slov
+                        · ${new Date(project.updatedAt).toLocaleDateString("cs-CZ")}
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button class="btn" data-open-project="${project.id}">
+                        Otevřít
+                    </button>
+                    <button class="btn text-red-400" data-delete-project="${project.id}">
+                        Smazat
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join("");
+
+    container.querySelectorAll("[data-open-project]").forEach(button => {
+        button.addEventListener("click", () => {
+            state.currentProjectId = button.dataset.openProject;
+            loadProjectIntoEditor();
+            renderVersions();
+            showView("writer");
+        });
+    });
+
+    container.querySelectorAll("[data-delete-project]").forEach(button => {
+        button.addEventListener("click", () => {
+            const id = button.dataset.deleteProject;
+
+            if (!confirm("Opravdu chceš tento projekt smazat?")) return;
+
+            state.projects = state.projects.filter(p => p.id !== id);
+
+            if (!state.projects.length) {
+                createProject("Můj nový projekt", false);
+            } else if (state.currentProjectId === id) {
+                state.currentProjectId = state.projects[0].id;
+            }
+
+            saveData();
+            renderAll();
+
+            toast("Projekt smazán");
+        });
+    });
+}
+
+$("projectSearch")?.addEventListener("input", renderLibrary);
+
+/* DASHBOARD */
+
+function renderDashboard() {
+    const project = currentProject();
+
+    if ($("statProjects")) {
+        $("statProjects").textContent = state.projects.length;
+    }
+
+    if ($("statWords")) {
+        const totalWords = state.projects.reduce((total, p) => {
+            return total + (p.lyrics.trim()
+                ? p.lyrics.trim().split(/\s+/).length
+                : 0);
+        }, 0);
+
+        $("statWords").textContent = totalWords;
+    }
+
+    if ($("statTakes")) {
+        $("statTakes").textContent = state.takes.length;
+    }
+
+    if ($("statIdeas")) {
+        $("statIdeas").textContent = state.ideas.length;
+    }
+
+    const recent = $("recentProjects");
+    if (recent) {
+        recent.innerHTML = state.projects.slice(0, 5).map(p => `
+            <div class="flex items-center justify-between py-3 border-b border-white/5">
+                <div>
+                    <div class="font-medium">${escapeHTML(p.title)}</div>
+                    <div class="text-xs text-gray-400">
+                        ${new Date(p.updatedAt).toLocaleDateString("cs-CZ")}
+                    </div>
+                </div>
+                <button class="btn" data-dashboard-open="${p.id}">
+                    Otevřít
+                </button>
+            </div>
+        `).join("");
+
+        recent.querySelectorAll("[data-dashboard-open]").forEach(button => {
+            button.addEventListener("click", () => {
+                state.currentProjectId = button.dataset.dashboardOpen;
+                loadProjectIntoEditor();
+                renderVersions();
+                showView("writer");
+            });
+        });
+    }
+}
+
+/* RENDER VŠE */
+
+function renderAll() {
+    loadProjectIntoEditor();
+    renderDashboard();
+    renderLibrary();
+    renderIdeas();
+    renderPunches();
+    renderVersions();
+    updateLyrics();
+
+    if (window.lucide) lucide.createIcons();
+}
+
+/* INICIALIZACE */
+
+loadData();
+renderAll();
+randomPrompt();
+updateFocusDisplay();
+
+</script>
+<script>
+/* =========================================
+   PURPLE STUDIO ULTIMATE
+   ČÁST 3 – BEAT LAB, RECORDING, BACKUP
+========================================= */
+
+/* BEAT UPLOAD */
+
+$("beatFile")?.addEventListener("change", event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("audio/")) {
+        toast("Vyber zvukový soubor");
+        return;
+    }
+
+    if (state.beatUrl) {
+        URL.revokeObjectURL(state.beatUrl);
+    }
+
+    state.beatUrl = URL.createObjectURL(file);
+
+    const audio = $("beatAudio");
+    if (audio) {
+        audio.src = state.beatUrl;
+        audio.load();
+    }
+
+    if ($("beatWave")) {
+        $("beatWave").innerHTML = Array.from(
+            { length: 70 },
+            () => {
+                const height = 15 + Math.random() * 85;
+                return `<span style="
+                    display:inline-block;
+                    width:4px;
+                    height:${height}%;
+                    min-height:5px;
+                    border-radius:4px;
+                    background:linear-gradient(to top,#9333ea,#d8b4fe);
+                    margin:0 2px;
+                "></span>`;
+            }
+        ).join("");
+    }
+
+    toast("Beat načten");
+});
+
+/* BPM SLIDER */
+
+function updateBPM() {
+    const bpm = Number($("bpmRange")?.value || 120);
+
+    if ($("bpmDisplay")) {
+        $("bpmDisplay").textContent = bpm;
+    }
+
+    if (state.metronomeRunning) {
+        stopMetronome();
+        startMetronome();
+    }
+}
+
+$("bpmRange")?.addEventListener("input", updateBPM);
+
+/* TAP TEMPO */
+
+$("tapTempo")?.addEventListener("click", () => {
+    const now = performance.now();
+
+    state.tapTimes.push(now);
+
+    if (state.tapTimes.length > 6) {
+        state.tapTimes.shift();
+    }
+
+    if (state.tapTimes.length >= 2) {
+        const differences = [];
+
+        for (let i = 1; i < state.tapTimes.length; i++) {
+            differences.push(
+                state.tapTimes[i] - state.tapTimes[i - 1]
+            );
+        }
+
+        const average =
+            differences.reduce((a, b) => a + b, 0) /
+            differences.length;
+
+        const bpm = Math.round(60000 / average);
+        const safeBpm = Math.max(40, Math.min(240, bpm));
+
+        if ($("bpmRange")) {
+            $("bpmRange").value = safeBpm;
+        }
+
+        updateBPM();
+    }
+
+    toast("Tap tempo");
+});
+
+/* METRONOM – WEB AUDIO */
+
+let audioContext = null;
+
+function playClick(accent = false) {
+    try {
+        audioContext ||= new (
+            window.AudioContext || window.webkitAudioContext
+        )();
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = accent ? 1200 : 800;
+
+        gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+            accent ? 0.4 : 0.22,
+            audioContext.currentTime + 0.005
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            audioContext.currentTime + 0.08
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.09);
+
+        if ($("beatDot")) {
+            $("beatDot").classList.add("scale-150");
+            setTimeout(() => {
+                $("beatDot").classList.remove("scale-150");
+            }, 100);
+        }
+    } catch (error) {
+        console.error("Audio error:", error);
+    }
+}
+
+function startMetronome() {
+    const bpm = Number($("bpmRange")?.value || 120);
+    const interval = 60000 / bpm;
+
+    let beat = 0;
+
+    state.metronomeRunning = true;
+
+    playClick(true);
+
+    state.metronomeInterval = setInterval(() => {
+        beat = (beat + 1) % 4;
+        playClick(beat === 0);
+    }, interval);
+
+    if ($("metroToggle")) {
+        $("metroToggle").textContent = "Vypnout metronom";
+    }
+}
+
+function stopMetronome() {
+    clearInterval(state.metronomeInterval);
+    state.metronomeRunning = false;
+
+    if ($("metroToggle")) {
+        $("metroToggle").textContent = "Zapnout metronom";
+    }
+}
+
+$("metroToggle")?.addEventListener("click", () => {
+    if (state.metronomeRunning) {
+        stopMetronome();
+    } else {
+        startMetronome();
+    }
+});
+
+/* LOOP A/B */
+
+let loopEnabled = false;
+
+$("loopToggle")?.addEventListener("click", () => {
+    loopEnabled = !loopEnabled;
+
+    if ($("loopToggle")) {
+        $("loopToggle").textContent =
+            loopEnabled ? "Loop: ON" : "Loop: OFF";
+    }
+
+    toast(loopEnabled ? "Loop zapnut" : "Loop vypnut");
+});
+
+$("beatAudio")?.addEventListener("timeupdate", () => {
+    if (!loopEnabled) return;
+
+    const audio = $("beatAudio");
+    if (!audio) return;
+
+    const start = Number($("loopStart")?.value || 0);
+    const end = Number($("loopEnd")?.value || 0);
+
+    if (end > start && audio.currentTime >= end) {
+        audio.currentTime = start;
+        audio.play();
+    }
+});
+
+/* RECORDING STUDIO */
+
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
+
+    return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
+}
+
+let recordingSeconds = 0;
+let recordingInterval = null;
+
+function updateRecordingTimer() {
+    if ($("recordTimer")) {
+        $("recordTimer").textContent =
+            formatTime(recordingSeconds);
+    }
+}
+
+async function startRecording() {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        toast("Nahrávání není v tomto prohlížeči podporováno");
+        return;
+    }
+
+    try {
+        state.audioStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false
+            }
+        });
+
+        state.audioChunks = [];
+
+        const mimeTypes = [
+            "audio/webm;codecs=opus",
+            "audio/webm",
+            "audio/mp4"
+        ];
+
+        const supportedType = mimeTypes.find(type =>
+            MediaRecorder.isTypeSupported(type)
+        );
+
+        state.recorder = new MediaRecorder(
+            state.audioStream,
+            supportedType ? { mimeType: supportedType } : undefined
+        );
+
+        state.recorder.addEventListener("dataavailable", event => {
+            if (event.data.size > 0) {
+                state.audioChunks.push(event.data);
+            }
+        });
+
+        state.recorder.addEventListener("stop", saveRecording);
+
+        state.recorder.start();
+
+        state.recording = true;
+        recordingSeconds = 0;
+
+        updateRecordingTimer();
+
+        recordingInterval = setInterval(() => {
+            recordingSeconds++;
+            updateRecordingTimer();
+        }, 1000);
+
+        if ($("recordBtn")) {
+            $("recordBtn").textContent = "Nahrávám...";
+            $("recordBtn").disabled = true;
+        }
+
+        if ($("stopRecord")) {
+            $("stopRecord").disabled = false;
+        }
+
+        toast("Nahrávání spuštěno");
+    } catch (error) {
+        console.error(error);
+        toast("Nelze získat přístup k mikrofonu");
+    }
+}
+
+function stopRecording() {
+    if (!state.recorder || state.recorder.state === "inactive") return;
+
+    state.recorder.stop();
+
+    state.audioStream?.getTracks().forEach(track => track.stop());
+    state.audioStream = null;
+
+    state.recording = false;
+
+    clearInterval(recordingInterval);
+
+    if ($("recordBtn")) {
+        $("recordBtn").textContent = "Nahrát";
+        $("recordBtn").disabled = false;
+    }
+
+    if ($("stopRecord")) {
+        $("stopRecord").disabled = true;
+    }
+}
+
+function saveRecording() {
+    const blob = new Blob(state.audioChunks, {
+        type: state.recorder?.mimeType || "audio/webm"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const take = {
+        id: uid(),
+        url,
+        blob,
+        duration: recordingSeconds,
+        date: new Date().toLocaleString("cs-CZ")
+    };
+
+    state.takes.unshift(take);
+
+    renderTakes();
+    renderDashboard();
+
+    toast("Take uložen – můžeš si ho přehrát nebo stáhnout");
+}
+
+$("recordBtn")?.addEventListener("click", startRecording);
+$("stopRecord")?.addEventListener("click", stopRecording);
+
+function renderTakes() {
+    const container = $("takesList");
+    if (!container) return;
+
+    if (!state.takes.length) {
+        container.innerHTML =
+            `<p class="text-sm text-gray-400">Zatím nemáš žádné nahrávky.</p>`;
+        return;
+    }
+
+    container.innerHTML = state.takes.map((take, index) => `
+        <div class="panel mb-3">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <div>
+                    <div class="font-semibold">Take ${state.takes.length - index}</div>
+                    <div class="text-xs text-gray-400">
+                        ${escapeHTML(take.date)} · ${formatTime(take.duration)}
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button class="btn" data-download-take="${take.id}">
+                        Stáhnout
+                    </button>
+                    <button class="btn text-red-400" data-delete-take="${take.id}">
+                        Smazat
+                    </button>
+                </div>
+            </div>
+
+            <audio controls class="w-full" src="${take.url}"></audio>
+        </div>
+    `).join("");
+
+    container.querySelectorAll("[data-download-take]").forEach(button => {
+        button.addEventListener("click", () => {
+            const take = state.takes.find(t =>
+                t.id === button.dataset.downloadTake
+            );
+
+            if (!take) return;
+
+            const link = document.createElement("a");
+            link.href = take.url;
+            link.download = `take-${take.id}.webm`;
+            link.click();
+        });
+    });
+
+    container.querySelectorAll("[data-delete-take]").forEach(button => {
+        button.addEventListener("click", () => {
+            const id = button.dataset.deleteTake;
+            const take = state.takes.find(t => t.id === id);
+
+            if (take) URL.revokeObjectURL(take.url);
+
+            state.takes = state.takes.filter(t => t.id !== id);
+
+            renderTakes();
+            renderDashboard();
+
+            toast("Take smazán");
+        });
+    });
+}
+
+/* ZÁLOHOVÁNÍ */
+
+$("backupExport")?.addEventListener("click", () => {
+    const backup = {
+        app: "Purple Studio Ultimate",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        projects: state.projects,
+        ideas: state.ideas,
+        punches: state.punches
+    };
+
+    const blob = new Blob(
+        [JSON.stringify(backup, null, 2)],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "purple-studio-backup.json";
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+    toast("Záloha exportována");
+});
+
+/* IMPORT ZÁLOHY */
+
+$("backupImport")?.addEventListener("click", () => {
+    const picker = document.createElement("input");
+
+    picker.type = "file";
+    picker.accept = ".json,application/json";
+
+    picker.addEventListener("change", async () => {
+        const file = picker.files?.[0];
+        if (!file) return;
+
+        try {
+            const content = await file.text();
+            const backup = JSON.parse(content);
+
+            if (
+                !Array.isArray(backup.projects) ||
+                !Array.isArray(backup.ideas) ||
+                !Array.isArray(backup.punches)
+            ) {
+                throw new Error("Neplatná záloha");
+            }
+
+            if (!confirm("Import přepíše aktuální projekty, nápady a punchlines. Pokračovat?")) {
+                return;
+            }
+
+            state.projects = backup.projects;
+            state.ideas = backup.ideas;
+            state.punches = backup.punches;
+
+            if (!state.projects.length) {
+                createProject("Můj nový projekt", false);
+            } else {
+                state.currentProjectId = state.projects[0].id;
+            }
+
+            saveData();
+            renderAll();
+
+            toast("Záloha úspěšně importována");
+        } catch (error) {
+            console.error(error);
+            toast("Soubor není platná záloha");
+        }
+    });
+
+    picker.click();
+});
+
+/* FINÁLNÍ INICIALIZACE */
+
+renderTakes();
+updateBPM();
+
+if (window.lucide) {
+    lucide.createIcons();
+}
+
+window.addEventListener("beforeunload", () => {
+    if (state.recording) {
+        stopRecording();
+    }
+
+    if (state.beatUrl) {
+        URL.revokeObjectURL(state.beatUrl);
+    }
+});
+
+</script>
+
+</body>
+</html>
