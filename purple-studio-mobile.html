@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0813" />
+  <title>PURPLE STUDIO — Beat & Lyrics Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/wavesurfer.js@7"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = { theme: { extend: { colors: { ink:'#0b0813', panel:'#14101f', violet:{400:'#b18aff',500:'#9562f5',600:'#7843dc'}, muted:'#8d849e' }, fontFamily:{sans:['Manrope','sans-serif'], mono:['DM Mono','monospace']} } } }
+  </script>
+  <style>
+    *{box-sizing:border-box} body{background:#0b0813;color:#f5f0ff;font-family:Manrope,sans-serif}
+    .glass{background:rgba(22,17,34,.82);border:1px solid rgba(180,145,255,.12);backdrop-filter:blur(18px)}
+    .soft-border{border:1px solid rgba(180,145,255,.12)}
+    .gradient-text{background:linear-gradient(100deg,#d9c4ff,#9562f5 65%,#e0b7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .btn-primary{background:linear-gradient(135deg,#a678ff,#7843dc);box-shadow:0 8px 24px rgba(120,67,220,.25);transition:.2s}
+    .btn-primary:hover{transform:translateY(-1px);filter:brightness(1.1)}
+    .btn-quiet{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);transition:.2s}.btn-quiet:hover{background:rgba(177,138,255,.12);border-color:rgba(177,138,255,.25)}
+    .field{background:#0f0b18;border:1px solid rgba(180,145,255,.14);outline:none;transition:.2s}.field:focus{border-color:#9562f5;box-shadow:0 0 0 3px rgba(149,98,245,.12)}
+    .nav-item{color:#91889f;transition:.2s}.nav-item.active,.nav-item:hover{color:#e4d5ff;background:rgba(149,98,245,.13)}
+    .wave-wrap wave{overflow:hidden!important}.wave-wrap wave canvas{opacity:.95}
+    textarea{resize:none;line-height:1.9;caret-color:#c5a4ff} textarea::placeholder{color:#5f566e}
+    .project-card{transition:.2s;border:1px solid rgba(180,145,255,.10);background:rgba(255,255,255,.025)}.project-card:hover{border-color:rgba(177,138,255,.35);background:rgba(149,98,245,.07);transform:translateY(-2px)}
+    .tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+    .scrollbar::-webkit-scrollbar{width:6px}.scrollbar::-webkit-scrollbar-thumb{background:#38284f;border-radius:20px}.scrollbar::-webkit-scrollbar-track{background:transparent}
+    .pulse-dot{box-shadow:0 0 0 4px rgba(168,121,255,.12)}
+    .drop-active{border-color:#a678ff!important;background:rgba(149,98,245,.12)!important}
+    .range{accent-color:#a678ff}
+    @media(max-width:900px){.sidebar{display:none}.main-grid{grid-template-columns:1fr!important}.right-panel{display:none}.mobile-nav{display:flex!important}}
+    @media(max-width:600px){.topbar{padding-left:16px;padding-right:16px}.workspace{padding:18px!important}.player-controls{gap:10px}.brand-sub{display:none}}
+    /* Responsive/mobile refinement */
+    @media (max-width: 900px) {
+      .sidebar { display: none !important; }
+      .main-grid { grid-template-columns: minmax(0, 1fr) !important; }
+      .right-panel { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .right-panel > :first-child { grid-column: 1 / -1; }
+      .mobile-nav { display: flex !important; }
+      .workspace { padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
+      main { min-width: 0; width: 100%; }
+    }
+    @media (max-width: 640px) {
+      html, body { width: 100%; min-width: 0; overflow-x: hidden; }
+      body { -webkit-text-size-adjust: 100%; }
+      .topbar { height: auto !important; min-height: 66px; padding: 12px 14px !important; gap: 10px; align-items: center; }
+      .topbar > div:first-child { min-width: 0; }
+      #headerTitle { max-width: 48vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #newProjectTop { padding: 10px 11px !important; white-space: nowrap; }
+      #newProjectTop span { font-size: 11px; }
+      .workspace { padding: 18px 13px calc(94px + env(safe-area-inset-bottom)) !important; }
+      #studioView > .flex.items-end { align-items: flex-start; margin-bottom: 20px; }
+      #studioView h1 { font-size: 31px; line-height: 1.12; }
+      #studioView > .flex.items-end p { font-size: 12px; line-height: 1.6; max-width: 290px; }
+      .main-grid { gap: 14px !important; }
+      .main-grid > div, .right-panel { min-width: 0; }
+      .glass { border-radius: 16px; }
+      .main-grid .glass { padding: 15px !important; }
+      #dropZone { padding: 22px 12px !important; }
+      #dropZone .text-sm { font-size: 13px; }
+      #dropZone .text-xs { line-height: 1.5; }
+      #replaceBeat { padding: 9px 10px !important; font-size: 10px; white-space: nowrap; }
+      #waveform { min-height: 58px !important; }
+      #waveform wave { height: 58px !important; }
+      .player-controls { gap: 13px !important; flex-wrap: nowrap; }
+      .player-controls #playBtn { width: 46px; height: 46px; flex: 0 0 46px; }
+      .player-controls #volume { width: 68px; }
+      .player-controls > div:last-child { gap: 5px; }
+      #lyrics { min-height: 48vh !important; height: 48vh; font-size: 14px !important; line-height: 1.85; padding-left: 48px !important; padding-right: 12px !important; }
+      #lineNumbers { width: 36px !important; }
+      .section-chip { padding: 8px 10px !important; font-size: 9px !important; }
+      .right-panel { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .right-panel > :first-child { grid-column: auto; }
+      .right-panel > * { min-width: 0; }
+      #projectGrid { grid-template-columns: minmax(0, 1fr) !important; }
+      #projectsView > .flex.items-end { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+      #projectsView h1 { font-size: 29px; }
+      #newProjectLibrary { padding: 10px 12px !important; }
+      .mobile-nav { padding: 8px 18px calc(8px + env(safe-area-inset-bottom)) !important; min-height: 64px; background: rgba(18, 13, 28, .94) !important; backdrop-filter: blur(20px); }
+      .mobile-nav button { min-width: 76px; min-height: 48px; justify-content: center; }
+      #toast { left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); justify-content: center; }
+      input, select, textarea, button { touch-action: manipulation; }
+      input:not([type="range"]), select, textarea { font-size: 16px !important; }
+      .scrollbar { scrollbar-width: thin; }
+    }
+    @media (max-width: 380px) {
+      .topbar { padding-left: 10px !important; padding-right: 10px !important; }
+      #newProjectTop { padding: 9px !important; }
+      #newProjectTop span { display: none; }
+      .workspace { padding-left: 10px !important; padding-right: 10px !important; }
+      .main-grid .glass { padding: 12px !important; }
+      .player-controls { gap: 9px !important; }
+      .player-controls #volume { width: 56px; }
+    }
+    @media (hover: none) {
+      .project-card:hover, .btn-primary:hover { transform: none; }
+      button, .project-card, #dropZone { -webkit-tap-highlight-color: transparent; }
+    }
+
+  </style>
+</head>
+<body class="min-h-screen selection:bg-violet-500/30">
+  <div class="min-h-screen flex">
+    <!-- Sidebar -->
+    <aside class="sidebar w-[248px] shrink-0 border-r border-white/[.06] px-5 py-6 flex flex-col">
+      <div class="flex items-center gap-3 px-2 mb-10">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-400 to-violet-600 flex items-center justify-center shadow-lg shadow-violet-900/40"><i data-lucide="audio-waveform" class="w-5 h-5 text-white"></i></div>
+        <div><div class="font-extrabold tracking-[.16em] text-[13px]">PURPLE <span class="text-violet-400">STUDIO</span></div><div class="text-[10px] tracking-[.18em] text-[#70677e] mt-1">YOUR CREATIVE SPACE</div></div>
+      </div>
+      <div class="px-3 mb-3 text-[10px] tracking-[.2em] text-[#665d74] font-bold">WORKSPACE</div>
+      <nav class="space-y-1">
+        <button class="nav-item active w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-left" data-view="studio"><i data-lucide="panels-top-left" class="w-4 h-4"></i> Studio</button>
+        <button class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-left" data-view="projects"><i data-lucide="folder-music" class="w-4 h-4"></i> Moje projekty <span id="projectCount" class="ml-auto text-[10px] font-mono text-[#766b88]">0</span></button>
+      </nav>
+      <div class="px-3 mt-9 mb-3 text-[10px] tracking-[.2em] text-[#665d74] font-bold">QUICK TOOLS</div>
+      <nav class="space-y-1">
+        <button id="newProjectSide" class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-left"><i data-lucide="plus-circle" class="w-4 h-4"></i> Nový projekt</button>
+        <button id="exportSide" class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-left"><i data-lucide="file-down" class="w-4 h-4"></i> Export textu</button>
+      </nav>
+      <div class="mt-auto rounded-2xl p-4 border border-violet-400/15 bg-gradient-to-br from-violet-500/[.12] to-transparent">
+        <div class="flex items-center gap-2 text-violet-300 text-xs font-bold mb-2"><i data-lucide="sparkles" class="w-4 h-4"></i> CREATIVE MODE</div>
+        <p class="text-[11px] leading-relaxed text-[#948aa4]">Tvůj prostor. Tvoje flow. Každý nápad stojí za to zachytit.</p>
+        <div class="mt-4 h-1 rounded-full bg-white/5 overflow-hidden"><div class="h-full w-[72%] bg-gradient-to-r from-violet-500 to-fuchsia-400 rounded-full"></div></div>
+        <div class="flex justify-between mt-2 text-[9px] text-[#70677e] font-mono"><span>STAY IN THE ZONE</span><span>∞</span></div>
+      </div>
+      <div class="flex items-center gap-3 px-2 pt-5 mt-5 border-t border-white/[.06]">
+        <div class="w-8 h-8 rounded-full bg-violet-500/20 flex items-center justify-center text-violet-200 text-xs font-bold">PS</div>
+        <div><div class="text-xs font-semibold">My Studio</div><div class="text-[10px] text-[#766d83]">Lokální pracovní prostor</div></div>
+        <span class="ml-auto w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 flex flex-col">
+      <header class="topbar h-[76px] border-b border-white/[.06] px-8 flex items-center justify-between shrink-0">
+        <div><div class="text-xs text-[#756b83]">WORKSPACE <span class="mx-2 text-[#40364e]">/</span> <span id="crumb" class="text-[#c8b7e5]">STUDIO</span></div><div id="headerTitle" class="text-sm font-bold mt-1">Tvůj kreativní prostor</div></div>
+        <div class="flex items-center gap-3"><div class="hidden sm:flex items-center gap-2 text-[10px] font-mono text-[#81778f] px-3 py-2 rounded-lg bg-white/[.03] border border-white/[.05]"><span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span><span id="saveStatus">VŠE ULOŽENO</span></div><button id="newProjectTop" class="btn-primary rounded-xl px-4 py-2.5 text-xs font-bold flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i><span>Nový projekt</span></button></div>
+      </header>
+
+      <section id="studioView" class="workspace p-8 flex-1 overflow-y-auto scrollbar">
+        <div class="flex items-end justify-between gap-4 mb-7"><div><div class="tag text-violet-300 mb-2">MAKE SOMETHING REAL</div><h1 class="text-3xl sm:text-[38px] font-extrabold tracking-tight">Find your <span class="gradient-text">flow.</span></h1><p class="text-sm text-[#8b8298] mt-2">Nahraj beat, chyť inspiraci a dej svým slovům prostor.</p></div><div class="hidden md:flex items-center gap-2 text-[10px] font-mono text-[#786e87]"><i data-lucide="command" class="w-3.5 h-3.5"></i> CTRL + ENTER <span class="text-[#51465f]">PLAY / PAUSE</span></div></div>
+
+        <div class="main-grid grid grid-cols-[minmax(0,1fr)_290px] gap-5 items-start">
+          <div class="min-w-0 space-y-5">
+            <!-- Beat upload/player -->
+            <div class="glass rounded-2xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-5"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-lg bg-violet-500/15 flex items-center justify-center"><i data-lucide="audio-lines" class="w-4 h-4 text-violet-300"></i></div><div><div class="text-sm font-bold">Beat player</div><div class="text-[10px] text-[#7d738a]">YOUR SOUND, YOUR STORY</div></div></div><button id="replaceBeat" class="btn-quiet rounded-lg px-3 py-2 text-[10px] font-semibold flex items-center gap-2"><i data-lucide="upload" class="w-3.5 h-3.5"></i> Nahrát beat</button><input id="audioInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a" class="hidden"></div>
+              <div id="dropZone" class="rounded-xl border border-dashed border-violet-300/20 bg-[#0e0a17]/70 p-6 text-center transition cursor-pointer">
+                <div id="emptyBeat"><div class="w-12 h-12 mx-auto rounded-2xl bg-violet-500/10 flex items-center justify-center mb-3"><i data-lucide="music-2" class="w-5 h-5 text-violet-300"></i></div><div class="text-sm font-semibold">Přetáhni sem svůj beat</div><div class="text-xs text-[#746b80] mt-1">nebo klikni a vyber soubor <span class="text-[#a48bc9]">· MP3, WAV, OGG</span></div></div>
+                <div id="loadedBeat" class="hidden text-left"><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500/30 to-fuchsia-500/20 flex items-center justify-center"><i data-lucide="disc-3" class="w-5 h-5 text-violet-200"></i></div><div class="min-w-0 flex-1"><div id="beatName" class="text-sm font-bold truncate">Beat name</div><div id="beatMeta" class="text-[10px] text-[#82788e] mt-1 font-mono">AUDIO FILE</div></div><span class="tag text-emerald-300">READY</span></div></div>
+              </div>
+              <div id="playerArea" class="hidden mt-5">
+                <div id="waveform" class="wave-wrap w-full min-h-[74px] cursor-crosshair"></div>
+                <div class="flex justify-between text-[10px] font-mono text-[#766d83] mt-1"><span id="currentTime">00:00</span><span id="duration">00:00</span></div>
+                <div class="player-controls flex items-center gap-4 mt-4"><button id="back10" class="text-[#8b809a] hover:text-white" title="Zpět 10 sekund"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button><button id="playBtn" class="w-12 h-12 rounded-full btn-primary flex items-center justify-center"><i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i></button><button id="forward10" class="text-[#8b809a] hover:text-white" title="Vpřed 10 sekund"><i data-lucide="rotate-cw" class="w-4 h-4"></i></button><div class="flex-1"></div><div class="flex items-center gap-2 text-[#8a8097]"><i data-lucide="volume-2" class="w-4 h-4"></i><input id="volume" class="range w-20" type="range" min="0" max="1" step="0.01" value="0.8"></div></div>
+              </div>
+            </div>
+
+            <!-- Lyrics editor -->
+            <div class="glass rounded-2xl overflow-hidden">
+              <div class="p-5 sm:p-6 pb-4 flex items-center justify-between gap-3"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-fuchsia-500/10 flex items-center justify-center"><i data-lucide="notebook-pen" class="w-4 h-4 text-fuchsia-300"></i></div><div><div class="text-sm font-bold">Lyrics editor</div><div class="text-[10px] text-[#7d738a]">WRITE IT. FEEL IT. RECORD IT.</div></div></div><div class="flex items-center gap-2"><span id="wordCount" class="tag text-[#82788f]">0 WORDS</span><button id="exportBtn" class="btn-quiet rounded-lg p-2 text-[#a99ab9]" title="Exportovat text"><i data-lucide="download" class="w-4 h-4"></i></button></div></div>
+              <div class="px-5 sm:px-6 pb-5"><div class="flex flex-wrap gap-2 mb-4"><button class="section-chip btn-quiet rounded-lg px-3 py-1.5 text-[10px] font-semibold text-violet-200" data-insert="[INTRO]\n">+ INTRO</button><button class="section-chip btn-quiet rounded-lg px-3 py-1.5 text-[10px] font-semibold text-violet-200" data-insert="[VERSE 1]\n">+ VERSE</button><button class="section-chip btn-quiet rounded-lg px-3 py-1.5 text-[10px] font-semibold text-violet-200" data-insert="[CHORUS]\n">+ CHORUS</button><button class="section-chip btn-quiet rounded-lg px-3 py-1.5 text-[10px] font-semibold text-violet-200" data-insert="[BRIDGE]\n">+ BRIDGE</button><button class="section-chip btn-quiet rounded-lg px-3 py-1.5 text-[10px] font-semibold text-violet-200" data-insert="[OUTRO]\n">+ OUTRO</button></div>
+                <div class="relative rounded-xl bg-[#0e0a17] border border-white/[.06] overflow-hidden"><div class="absolute left-0 top-0 bottom-0 w-10 border-r border-white/[.045] flex flex-col items-center pt-4 text-[10px] font-mono text-[#4c4359] select-none" id="lineNumbers">1</div><textarea id="lyrics" spellcheck="false" class="w-full bg-transparent pl-[54px] pr-5 py-4 min-h-[330px] text-[13px] text-[#d9cde9] font-mono outline-none" placeholder="[INTRO]\n\nZačni psát svůj příběh...\n\n[VERSE 1]\n\nKaždý řádek je nový začátek."></textarea></div>
+                <div class="flex flex-wrap items-center justify-between gap-3 mt-3"><div class="flex items-center gap-2 text-[10px] text-[#71677e]"><i data-lucide="cloud-check" class="w-3.5 h-3.5 text-emerald-400"></i> Automaticky ukládáno v tomto prohlížeči</div><button id="clearLyrics" class="text-[10px] text-[#80758e] hover:text-rose-300 transition">Vymazat text</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right panel -->
+          <aside class="right-panel space-y-5">
+            <div class="glass rounded-2xl p-5"><div class="flex items-center justify-between mb-4"><div class="text-sm font-bold">Track details</div><i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#7d718d]"></i></div>
+              <label class="block text-[10px] text-[#8c8299] mb-1.5">NÁZEV PROJEKTU</label><input id="projectName" class="field w-full rounded-lg px-3 py-2.5 text-xs mb-4" placeholder="Untitled session" />
+              <div class="grid grid-cols-2 gap-3"><div><label class="block text-[10px] text-[#8c8299] mb-1.5">BPM</label><input id="bpm" type="number" min="1" max="400" class="field w-full rounded-lg px-3 py-2.5 text-xs font-mono" placeholder="140" /></div><div><label class="block text-[10px] text-[#8c8299] mb-1.5">KEY</label><select id="key" class="field w-full rounded-lg px-3 py-2.5 text-xs"><option value="">Vybrat</option><option>C major</option><option>C minor</option><option>C# major</option><option>C# minor</option><option>D major</option><option>D minor</option><option>D# major</option><option>D# minor</option><option>E major</option><option>E minor</option><option>F major</option><option>F minor</option><option>F# major</option><option>F# minor</option><option>G major</option><option>G minor</option><option>G# major</option><option>G# minor</option><option>A major</option><option>A minor</option><option>A# major</option><option>A# minor</option><option>B major</option><option>B minor</option></select></div></div>
+              <div class="mt-4"><label class="block text-[10px] text-[#8c8299] mb-1.5">MOOD / NOTES</label><textarea id="notes" rows="3" class="field w-full rounded-lg px-3 py-2.5 text-xs" placeholder="Dark, melodic, late night..." ></textarea></div>
+              <div class="mt-4 pt-4 border-t border-white/[.06] flex items-center justify-between"><span class="text-[10px] text-[#81768f]">Session status</span><span class="flex items-center gap-1.5 text-[10px] text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> In progress</span></div>
+            </div>
+            <div class="glass rounded-2xl p-5"><div class="flex items-center gap-2 mb-4"><i data-lucide="timer" class="w-4 h-4 text-violet-300"></i><div class="text-sm font-bold">Session timer</div></div><div id="timerDisplay" class="text-3xl font-mono tracking-wider text-center py-3 gradient-text">00:00:00</div><div class="flex gap-2 mt-3"><button id="timerToggle" class="btn-primary flex-1 rounded-lg py-2.5 text-xs font-bold">Start</button><button id="timerReset" class="btn-quiet rounded-lg px-3 py-2.5 text-xs">Reset</button></div><div class="text-[10px] text-[#6f667c] text-center mt-3">Soustřeď se na tvorbu. Flow first.</div></div>
+            <div class="rounded-2xl p-5 border border-violet-400/10 bg-gradient-to-br from-[#211633] to-[#120d1c]"><div class="flex items-center gap-2 mb-2"><i data-lucide="lightbulb" class="w-4 h-4 text-amber-300"></i><span class="text-xs font-bold">Writing prompt</span></div><p id="promptText" class="text-xs leading-relaxed text-[#b8a9ca] min-h-[54px]">Zkus popsat místo, kam se vracíš jen ve svých vzpomínkách.</p><button id="newPrompt" class="mt-3 text-[10px] text-violet-300 hover:text-white flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Nová inspirace</button></div>
+          </aside>
+        </div>
+        <div class="mt-7 flex flex-wrap items-center justify-between gap-3 text-[10px] text-[#5f566d]"><span>© PURPLE STUDIO · MADE FOR THE CREATIVE PROCESS</span><span class="font-mono">V 1.0.0 <span class="mx-2">·</span> ALL YOUR WORK STAYS LOCAL</span></div>
+      </section>
+
+      <section id="projectsView" class="workspace hidden p-8 flex-1 overflow-y-auto scrollbar"><div class="flex items-end justify-between mb-7"><div><div class="tag text-violet-300 mb-2">YOUR LIBRARY</div><h1 class="text-3xl font-extrabold">Moje <span class="gradient-text">projekty.</span></h1><p class="text-sm text-[#8b8298] mt-2">Všechny tvoje sessions na jednom místě.</p></div><button id="newProjectLibrary" class="btn-primary rounded-xl px-4 py-2.5 text-xs font-bold flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Nový projekt</button></div><div id="projectGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div><div id="emptyProjects" class="text-center py-20"><div class="w-14 h-14 mx-auto rounded-2xl bg-violet-500/10 flex items-center justify-center mb-4"><i data-lucide="folder-plus" class="w-6 h-6 text-violet-300"></i></div><div class="font-bold">Zatím tu nic není</div><p class="text-xs text-[#7e748b] mt-2">Vytvoř první projekt a začni tvořit.</p></div></section>
+    </main>
+  </div>
+  <nav class="mobile-nav hidden fixed bottom-0 left-0 right-0 z-30 glass border-t border-white/10 px-4 py-2 justify-around"><button class="nav-item active flex flex-col items-center gap-1 text-[10px] p-2" data-view="studio"><i data-lucide="panels-top-left" class="w-5 h-5"></i>Studio</button><button class="nav-item flex flex-col items-center gap-1 text-[10px] p-2" data-view="projects"><i data-lucide="folder-music" class="w-5 h-5"></i>Projekty</button></nav>
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-4 opacity-0 pointer-events-none transition-all duration-300 glass rounded-xl px-4 py-3 text-xs shadow-2xl flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i><span id="toastText">Uloženo</span></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const DB_NAME='purpleStudioDB', STORE='audio';
+  let projects=[], currentId=null, wavesurfer=null, currentAudioUrl=null, timerSeconds=0, timerInterval=null, timerRunning=false, saveTimeout=null;
+  const prompts=[
+    'Zkus popsat místo, kam se vracíš jen ve svých vzpomínkách.',
+    'Napiš refrén, který zní jako poslední zpráva, kterou nikdy neodešleš.',
+    'Co bys řekl svému mladšímu já, kdyby tě teď slyšelo?',
+    'Vymysli obraz, který vystihuje pocit ve tři ráno ve městě.',
+    'Začni verš větou: „Nikdo neviděl, co mě to stálo…“',
+    'Popiš úspěch, který zvenku vypadá skvěle, ale uvnitř je prázdný.',
+    'Napiš čtyři řádky o člověku, který odešel, ale zanechal stopu.'
+  ];
+  const uid=()=> 'p_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function dbOpen(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+  async function dbSet(key,val){const db=await dbOpen();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(val,key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+  async function dbGet(key){const db=await dbOpen();return new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+  async function dbDel(key){const db=await dbOpen();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+  function toast(msg){$('toastText').textContent=msg;$('toast').classList.remove('translate-y-4','opacity-0');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.add('translate-y-4','opacity-0'),2300)}
+  function setStatus(s){$('saveStatus').textContent=s}
+  function defaultProject(){return {id:uid(),name:'Untitled session',lyrics:'',bpm:'',key:'',notes:'',audioName:'',audioType:'',updated:Date.now(),created:Date.now()}}
+  function persistList(){localStorage.setItem('purpleStudioProjects',JSON.stringify(projects));$('projectCount').textContent=projects.length}
+  function activeProject(){return projects.find(p=>p.id===currentId)}
+  function saveCurrent(){const p=activeProject();if(!p)return;p.name=$('projectName').value.trim()||'Untitled session';p.lyrics=$('lyrics').value;p.bpm=$('bpm').value;p.key=$('key').value;p.notes=$('notes').value;p.updated=Date.now();persistList();setStatus('VŠE ULOŽENO');updateWordCount();}
+  function scheduleSave(){setStatus('UKLÁDÁM…');clearTimeout(saveTimeout);saveTimeout=setTimeout(saveCurrent,350)}
+  function loadProjectFields(p){$('projectName').value=p.name||'';$('lyrics').value=p.lyrics||'';$('bpm').value=p.bpm||'';$('key').value=p.key||'';$('notes').value=p.notes||'';updateWordCount();updateLines();}
+  function formatTime(s){if(!isFinite(s))s=0;let m=Math.floor(s/60),sec=Math.floor(s%60);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')}
+  function updateWordCount(){const t=$('lyrics').value.trim();const n=t?t.split(/\s+/).length:0;$('wordCount').textContent=n+' WORDS'}
+  function updateLines(){const n=$('lyrics').value.split('\n').length;$('lineNumbers').innerHTML=Array.from({length:Math.max(n,1)},(_,i)=>`<div>${i+1}</div>`).join('')}
+  function clearWave(){if(wavesurfer){wavesurfer.destroy();wavesurfer=null}if(currentAudioUrl){URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null}}
+  async function loadAudioForProject(p){clearWave();$('playerArea').classList.add('hidden');$('loadedBeat').classList.add('hidden');$('emptyBeat').classList.remove('hidden');if(!p.audioName)return;try{const blob=await dbGet(p.id);if(!blob)return;showAudio(blob,p.audioName)}catch(e){console.warn(e)}}
+  function showAudio(file,name){clearWave();$('emptyBeat').classList.add('hidden');$('loadedBeat').classList.remove('hidden');$('playerArea').classList.remove('hidden');$('beatName').textContent=name;$('beatMeta').textContent=(file.type||'AUDIO').toUpperCase()+' · '+(file.size/1048576).toFixed(2)+' MB';currentAudioUrl=URL.createObjectURL(file);if(window.WaveSurfer){wavesurfer=WaveSurfer.create({container:'#waveform',url:currentAudioUrl,waveColor:'#55416f',progressColor:'#b18aff',cursorColor:'#f1e7ff',barWidth:2,barGap:3,barRadius:3,height:72,normalize:true,backend:'MediaElement'});wavesurfer.on('ready',()=>{$('duration').textContent=formatTime(wavesurfer.getDuration());wavesurfer.setVolume(Number($('volume').value))});wavesurfer.on('timeupdate',t=>$('currentTime').textContent=formatTime(t));wavesurfer.on('play',()=>setPlayIcon(true));wavesurfer.on('pause',()=>setPlayIcon(false));wavesurfer.on('finish',()=>setPlayIcon(false));wavesurfer.on('error',e=>console.warn('Audio error',e));} }
+  function setPlayIcon(playing){$('playBtn').innerHTML=playing?'<i data-lucide="pause" class="w-5 h-5 fill-current"></i>':'<i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>';lucide.createIcons()}
+  async function uploadFile(file){if(!file)return;if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)){toast('Vyber prosím audio soubor.');return}const p=activeProject();if(!p)return;try{await dbSet(p.id,file);p.audioName=file.name;p.audioType=file.type;p.updated=Date.now();persistList();showAudio(file,file.name);toast('Beat byl nahrán a uložen.')}catch(e){toast('Soubor se nepodařilo uložit. Zkus menší soubor.');console.error(e)}}
+  function newProject(){saveCurrent();const p=defaultProject();projects.unshift(p);currentId=p.id;persistList();loadProjectFields(p);loadAudioForProject(p);showView('studio');toast('Nový projekt vytvořen.')}
+  async function openProject(id){saveCurrent();currentId=id;const p=activeProject();if(!p)return;loadProjectFields(p);await loadAudioForProject(p);showView('studio')}
+  function showView(view){const isStudio=view==='studio';$('studioView').classList.toggle('hidden',!isStudio);$('projectsView').classList.toggle('hidden',isStudio);$('crumb').textContent=isStudio?'STUDIO':'PROJECT LIBRARY';$('headerTitle').textContent=isStudio?'Tvůj kreativní prostor':'Tvoje projekty';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(!isStudio)renderProjects()}
+  function renderProjects(){const grid=$('projectGrid');grid.innerHTML='';$('emptyProjects').classList.toggle('hidden',projects.length>0);projects.forEach(p=>{const el=document.createElement('div');el.className='project-card rounded-2xl p-5 cursor-pointer';const words=(p.lyrics.trim().match(/\S+/g)||[]).length;el.innerHTML=`<div class="flex items-start justify-between"><div class="w-10 h-10 rounded-xl bg-violet-500/15 flex items-center justify-center"><i data-lucide="music-2" class="w-5 h-5 text-violet-300"></i></div><button class="delete-project btn-quiet rounded-lg p-2 text-[#766c83] hover:text-rose-300" title="Smazat projekt"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div><div class="mt-5 font-bold text-sm truncate">${esc(p.name||'Untitled session')}</div><div class="text-[10px] text-[#7c7289] mt-1">${new Date(p.updated||p.created).toLocaleDateString('cs-CZ')} · ${words} slov</div><div class="flex gap-2 mt-4">${p.audioName?'<span class="tag rounded-md px-2 py-1 bg-violet-500/10 text-violet-300">BEAT ADDED</span>':'<span class="tag rounded-md px-2 py-1 bg-white/5 text-[#81778f]">NO BEAT</span>'}${p.bpm?`<span class="tag rounded-md px-2 py-1 bg-white/5 text-[#a69ab6]">${esc(p.bpm)} BPM</span>`:''}</div>`;el.addEventListener('click',e=>{if(e.target.closest('.delete-project'))return;openProject(p.id)});el.querySelector('.delete-project').addEventListener('click',async e=>{e.stopPropagation();if(!confirm(`Opravdu smazat projekt „${p.name}“?`))return;await dbDel(p.id);projects=projects.filter(x=>x.id!==p.id);persistList();if(currentId===p.id){currentId=projects[0]?.id||null;if(currentId){loadProjectFields(activeProject());await loadAudioForProject(activeProject())}else newProject()}renderProjects();toast('Projekt smazán.')});grid.appendChild(el)});lucide.createIcons()}
+  function exportText(){const p=activeProject();if(!p){toast('Nejdřív otevři projekt.');return}const content=`${p.name}\n${'='.repeat(p.name.length)}\n${p.bpm?'BPM: '+p.bpm+'\n':''}${p.key?'KEY: '+p.key+'\n':''}${p.audioName?'BEAT: '+p.audioName+'\n':''}${p.notes?'NOTES: '+p.notes+'\n':''}\n${p.lyrics}`;const blob=new Blob([content],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(p.name||'lyrics').replace(/[^a-z0-9-_ ]/gi,'').trim().replace(/\s+/g,'_')+'_lyrics.txt';a.click();URL.revokeObjectURL(url);toast('Text exportován do TXT.')}
+  function insertAtCursor(text){const t=$('lyrics'),start=t.selectionStart,end=t.selectionEnd; t.setRangeText(text,start,end,'end');t.focus();scheduleSave();updateLines()}
+  // Navigation and project actions
+  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{saveCurrent();showView(b.dataset.view)}));['newProjectTop','newProjectSide','newProjectLibrary'].forEach(id=>$(id).addEventListener('click',newProject));$('exportBtn').addEventListener('click',exportText);$('exportSide').addEventListener('click',exportText);
+  ['lyrics','projectName','bpm','key','notes'].forEach(id=>$(id).addEventListener('input',()=>{scheduleSave();if(id==='lyrics'){updateLines();updateWordCount()}}));
+  $('replaceBeat').addEventListener('click',()=>$('audioInput').click());$('dropZone').addEventListener('click',e=>{if(!e.target.closest('button'))$('audioInput').click()});$('audioInput').addEventListener('change',e=>{uploadFile(e.target.files[0]);e.target.value=''});
+  const dz=$('dropZone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drop-active')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drop-active')}));dz.addEventListener('drop',e=>uploadFile(e.dataTransfer.files[0]));
+  $('playBtn').addEventListener('click',()=>{if(wavesurfer)wavesurfer.playPause()});$('back10').addEventListener('click',()=>{if(wavesurfer)wavesurfer.setTime(Math.max(0,wavesurfer.getCurrentTime()-10))});$('forward10').addEventListener('click',()=>{if(wavesurfer)wavesurfer.setTime(Math.min(wavesurfer.getDuration(),wavesurfer.getCurrentTime()+10))});$('volume').addEventListener('input',e=>{if(wavesurfer)wavesurfer.setVolume(Number(e.target.value))});
+  document.querySelectorAll('.section-chip').forEach(b=>b.addEventListener('click',()=>insertAtCursor(( $('lyrics').value && !$('lyrics').value.endsWith('\n')?'\n\n':'' )+b.dataset.insert+'\n')));
+  $('clearLyrics').addEventListener('click',()=>{if(confirm('Opravdu vymazat celý text?')){$('lyrics').value='';scheduleSave();updateLines();updateWordCount()}});
+  $('newPrompt').addEventListener('click',()=>{$('promptText').textContent=prompts[Math.floor(Math.random()*prompts.length)]});
+  // Focus timer
+  function renderTimer(){$('timerDisplay').textContent=[Math.floor(timerSeconds/3600),Math.floor(timerSeconds%3600/60),timerSeconds%60].map(n=>String(n).padStart(2,'0')).join(':')}
+  $('timerToggle').addEventListener('click',()=>{timerRunning=!timerRunning;$('timerToggle').textContent=timerRunning?'Pause':'Start';if(timerRunning)timerInterval=setInterval(()=>{timerSeconds++;renderTimer()},1000);else clearInterval(timerInterval)});
+  $('timerReset').addEventListener('click',()=>{clearInterval(timerInterval);timerRunning=false;timerSeconds=0;$('timerToggle').textContent='Start';renderTimer()});
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();if(wavesurfer)wavesurfer.playPause()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveCurrent();toast('Projekt uložen.')}});
+  // Init
+  try{projects=JSON.parse(localStorage.getItem('purpleStudioProjects')||'[]')}catch{projects=[]} $('projectCount').textContent=projects.length;
+  if(!projects.length){const p=defaultProject();projects.push(p);currentId=p.id;persistList()}else currentId=projects[0].id;
+  loadProjectFields(activeProject());loadAudioForProject(activeProject());lucide.createIcons();
+  window.addEventListener('beforeunload',saveCurrent);
+})();
+</script>
+</body>
+</html>
